@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Anime Y3N3R Admin</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+body{
+margin:0;
+background:#050505;
+font-family:Arial;
+color:white;
+padding:15px;
+}
+
+.title{
+font-size:35px;
+font-weight:bold;
+margin-bottom:25px;
+}
+
+.red{
+color:#ff2b2b;
+}
+
+.input{
+width:100%;
+padding:15px;
+margin-bottom:15px;
+background:#101010;
+border:none;
+border-radius:12px;
+color:white;
+font-size:16px;
+}
+
+.upload{
+background:#101010;
+padding:20px;
+border-radius:12px;
+margin-bottom:15px;
+}
+
+.langs{
+display:flex;
+gap:10px;
+margin-bottom:20px;
+}
+
+.langs button{
+font-size:25px;
+padding:10px;
+border:none;
+border-radius:10px;
+background:#101010;
+color:white;
+}
+
+.save{
+width:100%;
+padding:15px;
+background:#ff2b2b;
+border:none;
+border-radius:12px;
+font-size:18px;
+font-weight:bold;
+color:white;
+}
+
+</style>
+</head>
+<body>
+
+<div class="title">
+
+Anime <span class="red">Y3</span>N3R
+
+</div>
+
+<input
+id="nombre"
+class="input"
+placeholder="Nombre Anime">
+
+<input
+id="temporada"
+class="input"
+placeholder="Temporada">
+
+<input
+id="categoria"
+class="input"
+placeholder="Categoria">
+
+<input
+id="episodio"
+class="input"
+placeholder="Episodio">
+
+<div class="upload">
+
+<input
+type="file"
+id="imagen">
+
+</div>
+
+<input
+id="video"
+class="input"
+placeholder="Link StreamTape">
+
+<input
+id="descarga"
+class="input"
+placeholder="Link Descarga">
+
+<div class="langs">
+
+<button onclick="setIdioma('🇪🇸')">
+🇪🇸
+</button>
+
+<button onclick="setIdioma('🇲🇽')">
+🇲🇽
+</button>
+
+<button onclick="setIdioma('🇯🇵')">
+🇯🇵
+</button>
+
+<button onclick="setIdioma('🇺🇲')">
+🇺🇲
+</button>
+
+<button onclick="setIdioma('🇮🇳')">
+🇮🇳
+</button>
+
+</div>
+
+<button
+class="save"
+onclick="guardar()">
+
+GUARDAR ANIME
+
+</button>
+
+<script>
+
+const supabaseUrl = "https://zlhtqkyelobqbcfjnlnf.supabase.co";
+const supabaseKey = "sb_publishable_7qQ8f6hodan13V6VXQMVQQ_1iqp8R-J";
+
+const supabase =
+window.supabase.createClient(
+supabaseUrl,
+supabaseKey
+);
+
+let idioma = "🇪🇸";
+
+function setIdioma(i){
+
+idioma = i;
+
+}
+
+async function guardar(){
+
+const nombre =
+document.getElementById("nombre").value;
+
+const temporada =
+document.getElementById("temporada").value;
+
+const categoria =
+document.getElementById("categoria").value;
+
+const episodio =
+document.getElementById("episodio").value;
+
+const video =
+document.getElementById("video").value;
+
+const descarga =
+document.getElementById("descarga").value;
+
+const archivo =
+document.getElementById("imagen").files[0];
+
+const nombreArchivo =
+Date.now()+archivo.name;
+
+await supabase.storage
+.from("anime-img")
+.upload(nombreArchivo,archivo);
+
+const {data:urlData} =
+supabase.storage
+.from("anime-img")
+.getPublicUrl(nombreArchivo);
+
+const imagen =
+urlData.publicUrl;
+
+let animeId;
+
+const {data:existente} =
+await supabase
+.from("animes")
+.select("*")
+.eq("nombre",nombre)
+.eq("temporada",temporada)
+.single();
+
+if(existente){
+
+animeId = existente.id;
+
+}else{
+
+const {data:nuevoAnime} =
+await supabase
+.from("animes")
+.insert({
+
+nombre,
+temporada,
+imagen,
+categoria
+
+})
+.select()
+.single();
+
+animeId = nuevoAnime.id;
+
+}
+
+await supabase
+.from("episodios")
+.insert({
+
+anime_id:animeId,
+episodio,
+idioma,
+video,
+descarga
+
+});
+
+alert(
+"Anime guardado 😎🔥"
+);
+
+}
+
+</script>
+
+</body>
+</html>
